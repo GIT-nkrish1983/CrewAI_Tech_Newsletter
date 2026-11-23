@@ -1,123 +1,80 @@
-# CLAUDE.md - Project Rules
+# CLAUDE.md - CrewAI Travel Planner Project Rules
 
-> Rules Claude follows in every conversation.
+> Project-specific rules for Claude Code. This file is read automatically.
 
 ---
 
-## Tech Stack
+## Project Overview
 
-- **Backend:** FastAPI + Python 3.11+
-- **Frontend:** React + TypeScript + Vite
-- **Database:** PostgreSQL + SQLAlchemy
-- **Auth:** JWT + Google OAuth
-- **UI:** Chakra UI or Tailwind + Framer Motion
+**Project Name:** CrewAI Travel Planner
+**Description:** A single-file Python CLI. The user types in a city, and one CrewAI Travel Planner
+agent suggests exactly 3 places to visit there. See `INITIAL.md` for the full requirements.
+
+**Tech Stack:**
+- Python 3.10–3.13 (3.12 recommended for CrewAI)
+- CrewAI (`Agent`, `Task`, `Crew`, `LLM`)
+- OpenAI as the LLM (`LLM_MODEL`, default `gpt-4o`)
 
 ---
 
 ## Project Structure
 
 ```
-project/
-├── backend/
-│   ├── app/
-│   │   ├── main.py, config.py, database.py
-│   │   ├── models/, schemas/, routers/, services/, auth/
-│   ├── alembic/
-│   └── tests/
-├── frontend/
-│   └── src/
-│       ├── components/, pages/, hooks/, services/, context/, types/
-├── skills/           # 5 skill files
-├── agents/           # Agent definitions
-└── .claude/commands/ # /generate-prp, /execute-prp
+AgenticDevelopment_CrewAI_Travel_planner/
+├── travel_planner.py   # ALL code lives here
+├── requirements.txt    # crewai
+├── .gitignore          # ignores .env, venvs, caches
+├── INITIAL.md          # requirements
+└── CLAUDE.md           # these rules
 ```
 
 ---
 
-## Code Standards
+## Hard Requirements
 
-### Python
-```python
-# Type hints required
-def get_user(db: Session, user_id: int) -> User:
-    pass
-
-# Async endpoints
-@router.get("/users/{id}")
-async def get_user(id: int, db: Session = Depends(get_db)):
-    pass
-```
-
-### TypeScript
-```typescript
-// Interfaces required - NO any types
-interface User { id: number; email: string; }
-
-const fetchUser = async (id: number): Promise<User> => { ... };
-```
+- ✅ All code stays in **one file**: `travel_planner.py`. Do not add modules, packages or test files.
+- ✅ Ask for the city with `input()` when the script starts.
+- ✅ Exactly **one Agent** (`role`, `goal`, `backstory` as real sentences, `verbose=True`).
+- ✅ Exactly **one Task**: the description asks for exactly 3 places in `{city}`, and `expected_output` describes the answer's shape.
+- ✅ One `Crew([agent], [task])`, run with `crew.kickoff(inputs={"city": city})`, and **`print()` the result**.
+  (`print()` is required here; it is the script's output.)
+- ✅ Read `OPENAI_API_KEY` from the environment.
 
 ---
 
 ## Forbidden
 
-- `print()` → use `logging`
-- Plain passwords → use bcrypt
-- Hardcoded secrets → use env vars
-- `any` type in TypeScript
-- `console.log` in production
-- Inline styles → use UI framework
+- ❌ Hard-coding API keys, or committing `.env` or any file that contains a key
+- ❌ Splitting code across multiple files
+- ❌ Adding extra agents, tasks or tools beyond the requirements
 
 ---
 
-## Workflow
+## Code Standards
 
-```
-1. Edit INITIAL.md (define product)
-2. /generate-prp INITIAL.md
-3. /execute-prp PRPs/[name]-prp.md
-```
+- Type hints on functions; a docstring on `main()`
+- A `main()` function guarded by `if __name__ == "__main__":`
+- Exit with a clear message (`sys.exit("...")`) when the API key or the city is missing; no stack traces for user errors
 
 ---
 
-## Skills
-
-| Task | Skill |
-|------|-------|
-| API + Auth | `skills/BACKEND.md` |
-| React + UI | `skills/FRONTEND.md` |
-| Models | `skills/DATABASE.md` |
-| Tests | `skills/TESTING.md` |
-| Docker | `skills/DEPLOYMENT.md` |
-
----
-
-## Agents
-
-| Agent | Role |
-|-------|------|
-| DATABASE-AGENT | Models + migrations |
-| BACKEND-AGENT | API + auth |
-| FRONTEND-AGENT | UI + pages |
-| DEVOPS-AGENT | Docker + CI/CD |
-
----
-
-## Validation
+## Commands
 
 ```bash
-ruff check backend/ && pytest
-npm run lint && npm run type-check
-docker-compose build
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+
+$env:OPENAI_API_KEY = "sk-..."  # PowerShell (bash: export OPENAI_API_KEY="sk-...")
+python travel_planner.py
 ```
 
 ---
 
-## Environment Variables
+## Commit Message Format
 
-```env
-DATABASE_URL=postgresql://user:pass@localhost:5432/db
-SECRET_KEY=your-secret-key
-GOOGLE_CLIENT_ID=xxx
-GOOGLE_CLIENT_SECRET=xxx
-VITE_API_URL=http://localhost:8000
+```
+feat: add [feature]
+fix: fix [bug]
+docs: update [documentation]
 ```
