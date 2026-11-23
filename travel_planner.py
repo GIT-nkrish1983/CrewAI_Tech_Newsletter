@@ -2,8 +2,10 @@
 Travel Planner: type in a city, and a CrewAI Travel Planner agent suggests 3 places to visit there.
 
 Setup:
-    pip install crewai
-    Set your OpenAI API key as an environment variable (never hard-code or commit it):
+    pip install -r requirements.txt
+    Put your OpenAI API key in a .env file next to this script (git-ignored, never commit it):
+        OPENAI_API_KEY=sk-...
+    or set it as an environment variable:
         PowerShell:   $env:OPENAI_API_KEY = "sk-..."
         bash/zsh:     export OPENAI_API_KEY="sk-..."
 
@@ -18,13 +20,20 @@ import os
 import sys
 
 from crewai import LLM, Agent, Crew, Task
+from dotenv import load_dotenv
+
+PLACEHOLDER_KEY_PREFIX = "sk-mock"
 
 
 def main() -> None:
     """Ask for a city, run the one-agent crew and print 3 suggested places."""
+    load_dotenv()  # copies values from .env into the environment (real env vars win)
+
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
-        sys.exit("OPENAI_API_KEY is not set. Set it as an environment variable and try again.")
+        sys.exit("OPENAI_API_KEY is not set. Add it to .env or set it as an environment variable.")
+    if api_key.startswith(PLACEHOLDER_KEY_PREFIX):
+        sys.exit("OPENAI_API_KEY is still the mock value. Replace it in .env with your real key.")
 
     city = input("Which city? ").strip()
     if not city:

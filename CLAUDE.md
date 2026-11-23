@@ -22,7 +22,9 @@ agent suggests exactly 3 places to visit there. See `INITIAL.md` for the full re
 ```
 AgenticDevelopment_CrewAI_Travel_planner/
 ├── travel_planner.py   # ALL code lives here
-├── requirements.txt    # crewai
+├── requirements.txt    # crewai, python-dotenv
+├── .env                # local OPENAI_API_KEY (git-ignored, never commit)
+├── .env.example        # committed template with a mock key
 ├── .gitignore          # ignores .env, venvs, caches
 ├── INITIAL.md          # requirements
 └── CLAUDE.md           # these rules
@@ -65,6 +67,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 
+# Put your real key in .env (OPENAI_API_KEY=sk-...), or set it in the shell:
 $env:OPENAI_API_KEY = "sk-..."  # PowerShell (bash: export OPENAI_API_KEY="sk-...")
 python travel_planner.py
 ```
