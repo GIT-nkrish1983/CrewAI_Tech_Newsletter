@@ -1,18 +1,20 @@
-# INITIAL.md - CrewAI Travel Planner
+# INITIAL.md - Tech Newsletter
 
-> The user types in a city, and a Travel Planner agent suggests 3 places to visit there.
+> A Researcher agent finds today's top 3 tech news stories with Serper web search, and a Writer agent turns them into an exactly 5-line newsletter ending with why it matters.
 
 ---
 
 ## PRODUCT
 
-**Name:** CrewAI Travel Planner
+**Name:** Tech Newsletter
 
-**Description:** A command-line Python script. When it starts, it asks the user for a city with
-`input()`. A single CrewAI agent (the Travel Planner) then suggests exactly 3 places to visit in that
-city, and the script prints the result.
+**Description:** A command-line Python script built on CrewAI. Two agents work **sequentially**:
+1. **Tech News Researcher**: searches the web with `SerperDevTool` and picks the top 3 technical news stories published today.
+2. **Newsletter Writer**: takes the researcher's findings and writes an exactly 5-line newsletter: line 1 is the header, lines 2-4 are the 3 stories (one line each), line 5 is a closing "Why it matters:" comment.
 
-**Target user:** Solo travelers and couples planning leisure trips.
+The script prints the finished newsletter to the terminal.
+
+**Target user:** Developers and tech enthusiasts who want a quick daily tech digest.
 
 **Type:** Command-line script (single file)
 
@@ -23,42 +25,60 @@ city, and the script prints the result.
 | Layer | Choice |
 |-------|--------|
 | Language | Python 3.10–3.13 (use 3.12 if CrewAI fails to install on a newer version) |
-| AI framework | CrewAI (`pip install crewai`) |
+| AI framework | CrewAI (`Agent`, `Task`, `Crew`, `Process`, `LLM`) |
+| Search tool | `SerperDevTool` from `crewai_tools` |
 | LLM | OpenAI, via `crewai.LLM` (model from `LLM_MODEL`, default `gpt-4o`) |
-| Secrets | `OPENAI_API_KEY` environment variable |
+| Secrets | `OPENAI_API_KEY` and `SERPER_API_KEY`, loaded from `.env` with `python-dotenv` |
 
 ---
 
 ## REQUIREMENTS
 
-1. Keep all code in a single file named `travel_planner.py`.
-2. Ask the user for a city with `input()` when the script starts.
-3. Create **one Agent** with `role`, `goal` and `backstory` written as real sentences, plus `verbose=True`.
-4. Create **one Task** whose `description` asks for exactly 3 places in that city, with an
-   `expected_output` that describes the shape of the answer.
-5. Build a **Crew** from that agent and task, run it with `crew.kickoff()` and `print()` the result.
-6. Read the API key from an environment variable. Never hard-code it or commit it.
+1. Keep all code in a single file named `tech_newsletter.py`.
+2. Load `OPENAI_API_KEY` and `SERPER_API_KEY` from a `.env` file (`load_dotenv()`). Never hard-code or commit them.
+3. Create **two Agents** (`role`, `goal`, `backstory` written as real sentences, `verbose=True`):
+   - Researcher, with `tools=[SerperDevTool()]`
+   - Writer, with no tools
+4. Create **two Tasks**:
+   - Research task: find the top 3 technical news stories for today's date.
+   - Writing task: uses the research task as `context`, and writes the 5-line newsletter.
+5. Build a **Crew** with both agents and tasks and `process=Process.sequential`, run it with
+   `crew.kickoff(inputs={"date": today})` and `print()` the result.
 
 ---
 
 ## DESIGN
 
-| Part | Value |
-|------|-------|
-| Agent role | Travel Planner |
-| Agent goal | Recommend the three places in a city that are most worth a leisure traveler's time. |
-| Agent backstory | A seasoned travel planner who has helped thousands of solo travelers and couples, knows tourist traps from places truly worth visiting, and explains recommendations clearly. |
-| Task description | Suggest exactly 3 places to visit in `{city}`: a balanced mix (landmark, cultural spot, local favorite), with reasons. |
-| Expected output | A numbered list of exactly 3 places, each with the name, a one-sentence description, why it is worth visiting and the best time of day to go. |
-| Run | `crew.kickoff(inputs={"city": city})`, then `print(result)` |
+| Part | Researcher | Writer |
+|------|------------|--------|
+| Role | Tech News Researcher | Tech Newsletter Writer |
+| Goal | Find the 3 most important technical news stories published on `{date}`. | Turn the researcher's findings into a clear, scannable newsletter. |
+| Backstory | A tech journalist who scans dozens of sources daily and can tell real technical news from hype and press releases. | An editor who writes concise newsletters for busy engineers, with no fluff and every bullet earning its place. |
+| Tools | `SerperDevTool()` | none |
+
+| Task | Description | Expected output |
+|------|-------------|-----------------|
+| Research | Search the web for today's (`{date}`) top technical news (AI, software, hardware, security, cloud). Pick the 3 most significant stories. | A list of 3 stories, each with headline, source name, URL and a short factual summary. |
+| Writing | Using the research, write an exactly 5-line newsletter. | Line 1 `Tech Newsletter - {date}`; lines 2-4 `N. <story summary> (<source>)`; line 5 `Why it matters: <closing comment>`. Nothing else. |
+
+Run: `crew.kickoff(inputs={"date": date.today().strftime("%B %d, %Y")})`, then `print(result)`.
 
 ---
 
 ## ACCEPTANCE CRITERIA
 
-- [ ] `python travel_planner.py` prompts `Which city?`
-- [ ] Entering a city prints a numbered list of exactly 3 places, each with the fields above
-- [ ] Agent reasoning is shown in the terminal (`verbose=True`)
-- [ ] If `OPENAI_API_KEY` is missing, the script exits with a clear message (no stack trace)
-- [ ] If the city is empty, the script exits with a clear message
+- [ ] `python tech_newsletter.py` runs with no user input needed
+- [ ] The researcher's Serper search calls and reasoning are shown in the terminal (`verbose=True`)
+- [ ] Tasks run in order: research first, then writing (`Process.sequential`)
+- [ ] Output is exactly 5 lines: header, 3 story lines (each naming its source), closing line
+- [ ] Line 5 starts with "Why it matters:"
+- [ ] If `OPENAI_API_KEY` or `SERPER_API_KEY` is missing or still the mock value, the script exits with a clear message (no stack trace)
 - [ ] No API key appears anywhere in the code or the git history; `.env` is git-ignored
+
+---
+
+# READY?
+
+```bash
+/generate-prp INITIAL.md
+```
