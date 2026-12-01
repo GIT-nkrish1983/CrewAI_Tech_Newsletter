@@ -95,7 +95,7 @@ def main() -> None:
         ),
         tools=[SerperDevTool()],
         llm=llm,
-        verbose=True,
+        verbose=False,
     )
 
     writer = Agent(
@@ -107,7 +107,7 @@ def main() -> None:
             
         ),
         llm=llm,
-        verbose=True,
+        verbose=False,
     )
 
     research_task = Task(
